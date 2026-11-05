@@ -2,26 +2,29 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>図解の書庫</title>
 <style>
-:root { color-scheme: light; --paper: #faf9f6; --ink: #252522; --muted: #6b6861; --line: #dedbd5; --accent: #215d79; }
+:root { color-scheme: light dark; --paper: #ffffff; --surface: #f6f8fa; --ink: #1f2328; --muted: #59636e; --line: #d1d9e0; --accent: #0969da; --on-accent: #ffffff; }
+@media (prefers-color-scheme: dark) { :root { --paper: #212830; --surface: #262c36; --ink: #d1d7e0; --muted: #9198a1; --line: #3d444d; --accent: #539bf5; --on-accent: #212830; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; line-height: 1.7; }
 main { max-width: 1220px; padding: 42px 28px; margin: auto; }
 header { display: flex; justify-content: space-between; gap: 24px; align-items: center; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 h1 { font-size: 30px; margin: 0; } h2 { font-size: 20px; } p { color: var(--muted); }
 .eyebrow, .hint { font-size: 12px; color: var(--muted); }
-button, input, select { font: inherit; color: inherit; border: 1px solid var(--line); background: white; border-radius: 7px; padding: 9px 12px; }
+button, input, select { font: inherit; color: inherit; border: 1px solid var(--line); background: var(--surface); border-radius: 7px; padding: 9px 12px; }
 button { cursor: pointer; } input { width: 100%; min-width: 0; }
-button[aria-pressed="true"] { background: var(--accent); color: white; border-color: var(--accent); }
+input::placeholder { color: var(--muted); opacity: 1; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 a { color: var(--accent); text-underline-offset: 4px; }
 .filters { display: grid; grid-template-columns: minmax(220px, 1fr) 180px 170px 210px; gap: 12px; margin: 25px 0 18px; }
 label > span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
 select { width: 100%; }
-.tag-panel { border: 1px solid var(--line); border-radius: 10px; padding: 18px; background: white; }
+.tag-panel { border: 1px solid var(--line); border-radius: 10px; padding: 18px; background: var(--surface); }
 .tag-tools { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
 .tag-tools label:first-child { flex: 1; max-width: 360px; min-width: 180px; }
 .tag-tools select { width: auto; } .tag-tools button { padding: 8px 12px; }
@@ -32,14 +35,14 @@ select { width: 100%; }
 #result-count { font-size: 13px; }
 .project h2 { margin: 26px 0 14px; font-size: 17px; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.card { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; min-height: 280px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; min-height: 280px; }
 .card h3 { font-size: 19px; line-height: 1.6; margin: 12px 0 6px; }
 .card h3 a { text-decoration: none; color: var(--ink); }.card h3 a:hover { text-decoration: underline; }
 .card p { font-size: 14px; margin: 8px 0; }.card footer { font-size: 11px; color: var(--muted); padding-top: 22px; margin-top: auto; }
 #empty { padding: 35px 0; }
 details { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 40px; }
 summary { cursor: pointer; font-weight: 600; }.registry { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.registry article { padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: white; }
+.registry article { padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .registry p { font-size: 13px; margin: 6px 0; }.registry code { color: var(--muted); overflow-wrap: anywhere; }
 .note { font-size: 12px; border-top: 1px solid var(--line); padding-top: 20px; margin-top: 36px; }
 [hidden] { display: none !important; }

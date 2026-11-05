@@ -40,6 +40,50 @@ class VisibleText(HTMLParser):
             self.words.append(text)
 
 
+# 既存資料は配色の指定方法が異なるため、反転後の明暗差を抑えて読む。
+# 画像・埋め込みは反転を打ち消すが、ページ全体の明暗補正は受ける。
+DARK_MODE_FALLBACK = '''<style id="show-me-dark-mode-fallback">
+@media (prefers-color-scheme: dark) {
+  html { color-scheme: light; background: #fff; filter: invert(1) hue-rotate(180deg) contrast(.75) brightness(.94); }
+  img, video, canvas, iframe { filter: invert(1) hue-rotate(180deg); }
+}
+</style>
+'''
+
+
+def with_dark_mode(html):
+    html = re.sub(r'<style id="show-me-dark-mode-fallback">.*?</style>\n?', '', html, flags=re.DOTALL)
+    if 'prefers-color-scheme' in html:
+        return html
+    head_end = re.search(r'</head\s*>', html, re.IGNORECASE)
+    if head_end:
+        return html[:head_end.start()] + DARK_MODE_FALLBACK + html[head_end.start():]
+    # DOCTYPE より前に style を置くと、既存資料が Quirks Mode になる。
+    doctype = re.match(r'\s*<!doctype[^>]*>', html, re.IGNORECASE)
+    insertion = doctype.end() if doctype else 0
+    return html[:insertion] + DARK_MODE_FALLBACK + html[insertion:]
+
+
+def store_with_dark_mode(source, destination):
+    destination.write_text(with_dark_mode(source.read_text()))
+    shutil.copystat(source, destination)
+
+
+def apply_dark_mode(root, catalog):
+    updated = []
+    for document in catalog['documents']:
+        path = Path(document['path'])
+        if path.is_absolute():
+            continue
+        path = root / path
+        html = path.read_text()
+        converted = with_dark_mode(html)
+        if converted != html:
+            path.write_text(converted)
+            updated.append(document['id'])
+    return updated
+
+
 def normalized(name):
     return re.sub(r'[\s_-]+', '', unicodedata.normalize('NFKC', name).casefold())
 
@@ -137,7 +181,7 @@ def register(root, catalog, args):
         destination = root / 'items' / document_id / 'index.html'
         destination.parent.mkdir(parents=True, exist_ok=True)
         if source != destination.resolve():
-            shutil.copy2(source, destination)
+            store_with_dark_mode(source, destination)
         location = destination.relative_to(root).as_posix()
     document = dict(id=document_id, title=args.title, summary=args.summary, project=args.project,
                     tags=tag_ids, repository=repository, source=str(source), path=location,
@@ -159,6 +203,7 @@ def parser():
     commands.add_parser('tags')
     commands.add_parser('list')
     commands.add_parser('audit')
+    commands.add_parser('dark-mode', help='書庫にコピーした HTML のうち、ダークモードに対応していないものに反転のフォールバックを入れる。')
     tag = commands.add_parser('tag-add')
     tag.add_argument('id')
     tag.add_argument('label')
@@ -236,7 +281,9 @@ def main():
             document['updated'] = datetime.now().astimezone().isoformat(timespec='seconds')
         elif command == 'add':
             print(register(root, catalog, args))
-        if command != 'build':
+        elif command == 'dark-mode':
+            print(json.dumps(apply_dark_mode(root, catalog)))
+        if command not in ('build', 'dark-mode'):
             if catalog_path.exists():
                 shutil.copy2(catalog_path, root / 'catalog.previous.json')
             temporary = root / 'catalog.json.tmp'

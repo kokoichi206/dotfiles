@@ -42,6 +42,55 @@ class TagVocabularyTest(unittest.TestCase):
             self.assertEqual(library.resolve(catalog, old)['id'], 'ai-agent')
 
 
+class DarkModeTest(unittest.TestCase):
+    def test_fallback_is_added_only_to_pages_without_their_own_dark_mode(self):
+        plain = '<html><head><title>t</title></HEAD><body>x</body></html>'
+        converted = library.with_dark_mode(plain)
+        self.assertIn('show-me-dark-mode-fallback', converted)
+        self.assertLess(converted.index('show-me-dark-mode-fallback'), converted.index('</HEAD>'))
+        self.assertEqual(library.with_dark_mode(converted), converted)
+        old_fallback = converted.replace(' contrast(.75) brightness(.94)', '')
+        self.assertEqual(library.with_dark_mode(old_fallback), converted)
+        native = '<style>@media (prefers-color-scheme: dark) { body { color: #fff; } }</style>'
+        self.assertEqual(library.with_dark_mode(native), native)
+        self.assertTrue(library.with_dark_mode('<p>x</p>').startswith('<style id="show-me-dark-mode-fallback">'))
+        headless = '<!doctype html><html lang="ja"><meta charset="utf-8"><p>資料</p></html>'
+        converted_headless = library.with_dark_mode(headless)
+        self.assertTrue(converted_headless.startswith('<!doctype html>'))
+        self.assertEqual(library.with_dark_mode(converted_headless), converted_headless)
+        self.assertEqual(library.with_dark_mode(library.DARK_MODE_FALLBACK + headless), converted_headless)
+
+    def test_registration_and_command_store_dark_mode_without_touching_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / 'archive'
+            source = Path(temporary) / 'doc.html'
+            source.write_text('<head><title>資料</title></head><p>本文</p>')
+            def run(*args):
+                result = subprocess.run([sys.executable, str(SCRIPT), '--root', str(root), *args], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return result
+            run('init')
+            run('tag-add', 'design', '設計', '--description', '構造')
+            run('add', str(source), '--title', '資料', '--summary', '確認用', '--project', 'owner/repo', '--tag', '設計')
+            document = json.loads((root / 'catalog.json').read_text())['documents'][0]
+            stored = root / document['path']
+            self.assertIn('show-me-dark-mode-fallback', stored.read_text())
+            self.assertNotIn('show-me-dark-mode-fallback', source.read_text())
+            reference = Path(temporary) / 'reference.html'
+            reference.write_text(source.read_text())
+            run('add', str(reference), '--reference', '--title', '原本', '--summary', '確認用', '--project', 'owner/repo', '--tag', '設計')
+            catalog_before = (root / 'catalog.json').read_bytes()
+            stored.write_text('<head><title>資料</title></head><p>本文</p>')
+            self.assertEqual(json.loads(run('dark-mode').stdout.splitlines()[0]), [document['id']])
+            self.assertIn('show-me-dark-mode-fallback', stored.read_text())
+            self.assertEqual(json.loads(run('dark-mode').stdout.splitlines()[0]), [])
+            stored.write_text(stored.read_text().replace(' contrast(.75) brightness(.94)', ''))
+            self.assertEqual(json.loads(run('dark-mode').stdout.splitlines()[0]), [document['id']])
+            self.assertIn('contrast(.75) brightness(.94)', stored.read_text())
+            self.assertEqual((root / 'catalog.json').read_bytes(), catalog_before)
+            self.assertEqual(reference.read_text(), source.read_text())
+
+
 class LibraryWorkflowTest(unittest.TestCase):
     def test_registration_update_and_rebuild_survive_reopening(self):
         with tempfile.TemporaryDirectory() as temporary:
