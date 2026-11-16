@@ -15,7 +15,15 @@ dot_codex/
 
 ## セットアップと更新
 
-`uv` が必要です。`tomlkit` はバージョンを固定し、`uv run` で取得します。
+初回はリポジトリのルートで次を実行します。Codex CLI、`uv`、Node.js の `npx` が必要です。Claude Code は不要です。
+
+```bash
+./setup-codex.sh
+```
+
+`AGENTS.md` と `skills/` のシンボリックリンクを作成し、共通設定の反映と Modern Web Guidance のインストールを実行します。
+
+共通設定の確認・更新には次のコマンドを使います。`tomlkit` はバージョンを固定し、`uv run` で取得します。
 
 ```bash
 make codex-check  # 共通設定に未反映の変更があれば終了コード 1
@@ -25,7 +33,9 @@ make test-codex-config
 
 初回は `~/.codex/config.toml` を作成します。既存ファイルがあれば、共通設定に書いたキーを再帰的に上書きし、それ以外の設定とコメントを残します。配列は全体を置き換えます。変更がある場合だけバックアップを同じディレクトリに作り、実ファイルをパーミッション `0600` で置き換えます。symlink は作りません。既存の symlink への反映はエラーになります。
 
-反映先は `CODEX_HOME` が設定されていれば `$CODEX_HOME/config.toml`、なければ `~/.codex/config.toml` です。反映後は Codex を再起動してください。`./setup-claude.sh` による初回セットアップでも共通設定を反映します。
+設定と自作スキルの配置先は `CODEX_HOME` が設定されていれば `$CODEX_HOME`、なければ `~/.codex` です。共通設定はその配下の `config.toml` に反映します。反映後は Codex を再起動してください。
+
+Modern Web Guidance の導入・更新手順は [共通の Web 開発スキル](../README.md#共通の-web-開発スキル) を参照してください。
 
 ## 共通設定とローカル設定
 

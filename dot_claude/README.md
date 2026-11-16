@@ -27,11 +27,14 @@ dot_claude/
 ./setup-claude.sh
 ```
 
+Claude Code と Node.js の `npx` が必要です。Codex CLI は不要です。
+
 このスクリプトは以下を実行します：
 
 1. `~/.claude/` へのシンボリックリンク作成
 2. マーケットプレイスプラグインのインストール
 3. マーケットプレイススキルのインストール
+4. Claude Code 向けの Modern Web Guidance のインストール
 
 ## マーケットプレイスの管理
 

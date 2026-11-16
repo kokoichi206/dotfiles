@@ -34,8 +34,9 @@ make hm-bootstrap
 #    (a few casks install a .pkg and will ask for a password)
 bash setup.sh
 
-# 7. Claude Code and Codex configuration
+# 7. Agent configuration (run the scripts for the agents you use)
 ./setup-claude.sh
+./setup-codex.sh
 ```
 
 `setup.sh` symlinks the configs (wezterm, mise, neovim, git, zsh, lazygit, VSCode/Windsurf, SuperWhisper vocabulary, …)
@@ -44,6 +45,17 @@ upstream makes `brew bundle` exit non-zero; the symlinks still run and the failu
 reported at the end.
 
 SuperWhisper details: [`superwhisper/README.md`](./superwhisper/README.md).
+
+## 共通の Web 開発スキル
+
+`./setup-codex.sh` と `./setup-claude.sh` は、それぞれ Codex と Claude Code の設定と Modern Web Guidance をセットアップします。互いの CLI は不要です。共通スキルのインストールには Node.js の `npx` が必要です。スキル本体は公式 CLI で管理し、dotfiles にはインストール手順を残します。
+
+```sh
+./setup-agent-skills.sh                       # 両方のエージェントに共通スキルをインストール
+./setup-agent-skills.sh codex                 # Codex のみにインストール
+./setup-agent-skills.sh claude-code           # Claude Code のみにインストール
+npx modern-web-guidance@latest update         # インストール済みスキルを更新
+```
 
 ## nix-darwin + home-manager
 

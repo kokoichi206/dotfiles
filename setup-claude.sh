@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Description
-#   Setup of Claude Code and Codex CLI configuration.
+#   Setup of Claude Code configuration.
 #   Installs marketplace plugins/skills and creates symlinks.
 #
 # Usage
@@ -11,7 +11,6 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_DIR="$HOME/.claude"
-CODEX_DIR="${CODEX_HOME:-$HOME/.codex}"
 
 # Colors for output
 RED='\033[0;31m'
@@ -149,22 +148,6 @@ setup_claude() {
     log_info "Claude Code setup complete!"
 }
 
-# Setup Codex CLI
-setup_codex() {
-    log_info "Setting up Codex CLI..."
-
-    mkdir -p "$CODEX_DIR"
-
-    # Symlink AGENTS.md and skills
-    create_symlink "$SCRIPT_DIR/dot_codex/AGENTS.md" "$CODEX_DIR/AGENTS.md"
-    create_symlink "$SCRIPT_DIR/dot_codex/skills" "$CODEX_DIR/skills"
-
-    # 認証情報とマシン固有の設定を残すため、共通設定だけをマージする。
-    uv run --script "$SCRIPT_DIR/dot_codex/apply_config.py" --target "$CODEX_DIR/config.toml"
-
-    log_info "Codex CLI setup complete!"
-}
-
 # Main execution
 main() {
     case "${1:-}" in
@@ -180,7 +163,7 @@ main() {
             ;;
     esac
 
-    log_info "Starting Claude Code and Codex CLI setup..."
+    log_info "Starting Claude Code setup..."
 
     # Check if Claude Code is installed
     if ! command -v claude &> /dev/null; then
@@ -188,28 +171,17 @@ main() {
         exit 1
     fi
 
-    # Check if Codex CLI is installed
-    if ! command -v codex &> /dev/null; then
-        log_warn "Codex CLI not found. Skipping Codex setup."
-        SKIP_CODEX=true
-    else
-        SKIP_CODEX=false
-    fi
-
     setup_claude
 
-    if [ "$SKIP_CODEX" = false ]; then
-        setup_codex
-    fi
+    "$SCRIPT_DIR/setup-agent-skills.sh" claude-code
 
     log_info ""
-    log_info "✨ Setup complete! ✨"
+    log_info "Setup complete!"
     log_info ""
     log_info "Next steps:"
-    log_info "1. Review and update $CODEX_DIR/config.toml with your trusted projects"
-    log_info "2. Restart your terminal or run: source ~/.zshrc"
-    log_info "3. Verify plugins: claude plugin list"
-    log_info "4. Verify skills: claude skill list"
+    log_info "1. Restart your terminal or run: source ~/.zshrc"
+    log_info "2. Verify plugins: claude plugin list"
+    log_info "3. Verify skills: claude skill list"
 }
 
 main "$@"
