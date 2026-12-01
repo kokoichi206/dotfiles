@@ -33,18 +33,24 @@ resume コマンドまで提示する。Claude Code と Codex のどちらから
 - 1 行 1 JSON。先頭の `.type == "session_meta"` の `.payload` に `id`（resume に使う）・`timestamp`・`cwd`・`originator`・`source` がある。
   利用者が対話したセッションを探すときは、次の 2 種類を除く。
   - `source` が `"exec"` のもの（他のエージェントが `codex exec` で相談・レビューに使った実行）
-  - `source` が `subagent` キーを持つもの（subagent・guardian・review のログ。親エージェントの書いた依頼文が発話として残る）
+  - `source` が `subagent` キーを持つもの（subagent・guardian・review のログで、親エージェントが書いた依頼文が発話として残る）
 - 人間の発話は `.type == "event_msg"` の行にある。
-  `.payload.type == "item_completed"` かつ `.payload.item.type == "UserMessage"` なら `.payload.item.content[]` のうち `.type == "text"` の要素、
-  古い版の記録で `.payload.type == "user_message"` なら `.payload.message`。
-  `.type == "response_item"` の user メッセージには AGENTS.md や環境情報の自動注入も入るので、発話の抽出に使わない。
+  - `.payload.type == "item_completed"` かつ `.payload.item.type == "UserMessage"` の行では、`.payload.item.content[]` のうち `.type == "text"` の要素。
+  - 古いバージョンの Codex が書いた記録では、`.payload.type == "user_message"` の行の `.payload.message`。
+  - `.type == "response_item"` の user メッセージには AGENTS.md や環境情報の自動注入も入るので、発話の抽出に使わない。
 
 ## Orca から起動したセッション
 
 Orca が送る定型文も、人間の発話と同じ形で記録される。
-英語で Orca・orchestration・coordinator・SOUL.md などに触れる書き出し
-（`You are working inside Orca`、`You have 1 orchestration message`、`Please carry out this task from my Orca coordinator`、`──── From:`、`[Orca:`、`[Your SOUL.md was updated` など）は、
-人間の発話として要約しない（前置きのあとに本文が続く場合は本文だけを使う）。
+英語で Orca・orchestration・coordinator・SOUL.md などに触れる書き出しは、人間の発話として要約しない。
+前置きのあとに本文が続く場合は、本文だけを使う。主な書き出しは次のとおり。
+
+- `You are working inside Orca`
+- `You have 1 orchestration message`
+- `Please carry out this task from my Orca coordinator`
+- `──── From:`
+- `[Orca:`
+- `[Your SOUL.md was updated`
 
 ## 手順
 
